@@ -1,0 +1,3 @@
+@echo off
+echo Opening presentation app...
+start index.html

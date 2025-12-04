@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultra Modern Animation List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e1e1e 0%, #2d2d30 100%);
+            color: #fff;
+            padding: 40px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #2d2d30 0%, #1f1f23 100%);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .animation-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .animation-item {
+            background: linear-gradient(145deg, #2a2a2e 0%, #1f1f23 100%);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .animation-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .animation-item:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.4);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .animation-item:hover::before {
+            opacity: 1;
+        }
+
+        .animation-preview {
+            width: 100%;
+            height: 160px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 10px;
+        }
+
+        .animation-preview::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .preview-canvas {
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+
+        .animation-preview:hover .preview-canvas {
+            transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            z-index: 2;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .animation-preview:hover .play-overlay {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .animation-info {
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .animation-info h4 {
+            margin-bottom: 10px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .animation-meta {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .animation-badge {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .animation-badge.duration {
+            color: #00d4ff;
+            border-color: rgba(0, 212, 255, 0.2);
+        }
+
+        .animation-badge.views {
+            color: #90ee90;
+            border-color: rgba(144, 238, 144, 0.2);
+        }
+
+        .animation-actions {
+            display: flex;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .animation-actions button {
+            flex: 1;
+            padding: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            border: none;
+            background: transparent;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .animation-actions button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .animation-actions button:hover::before {
+            left: 100%;
+        }
+
+        .animation-actions button:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .animation-actions button:first-child {
+            border-bottom-left-radius: 16px;
+        }
+
+        .animation-actions button:last-child {
+            border-bottom-right-radius: 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📂 Ultra Modern Animation List</h1>
+
+        <div class="animation-list">
+            <div class="animation-item">
+                <div class="animation-preview"
+                    style="background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);">
+                    <canvas class="preview-canvas" width="300" height="140"></canvas>
+                    <div class="play-overlay">▶️</div>
+                </div>
+                <div class="animation-info">
+                    <h4>🎬 Banner Chào Mừng 2024</h4>
+                    <div class="animation-meta">
+                        <span class="animation-badge duration">⏱️ 3.5s</span>
+                        <span class="animation-badge views">👁️ 1,234</span>
+                    </div>
+                </div>
+                <div class="animation-actions">
+                    <button>✏️ Mở</button>
+                    <button>▶️ Bật</button>
+                    <button>🗑️ Xóa</button>
+                </div>
+            </div>
+
+            <div class="animation-item">
+                <div class="animation-preview" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <canvas class="preview-canvas" width="300" height="140"></canvas>
+                    <div class="play-overlay">▶️</div>
+                </div>
+                <div class="animation-info">
+                    <h4>🎨 Quảng Cáo Sản Phẩm</h4>
+                    <div class="animation-meta">
+                        <span class="animation-badge duration">⏱️ 5.0s</span>
+                        <span class="animation-badge views">👁️ 856</span>
+                    </div>
+                </div>
+                <div class="animation-actions">
+                    <button>✏️ Mở</button>
+                    <button>▶️ Bật</button>
+                    <button>🗑️ Xóa</button>
+                </div>
+            </div>
+
+            <div class="animation-item">
+                <div class="animation-preview" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <canvas class="preview-canvas" width="300" height="140"></canvas>
+                    <div class="play-overlay">▶️</div>
+                </div>
+                <div class="animation-info">
+                    <h4>✨ Thông Báo Khuyến Mãi</h4>
+                    <div class="animation-meta">
+                        <span class="animation-badge duration">⏱️ 4.2s</span>
+                        <span class="animation-badge views">👁️ 542</span>
+                    </div>
+                </div>
+                <div class="animation-actions">
+                    <button>✏️ Mở</button>
+                    <button>▶️ Bật</button>
+                    <button>🗑️ Xóa</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const canvases = document.querySelectorAll('.preview-canvas');
+
+            canvases.forEach((canvas, index) => {
+                const ctx = canvas.getContext('2d');
+
+                // Demo animations với style đẹp hơn
+                if (index === 0) {
+                    // Gradient background
+                    const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                    gradient.addColorStop(0, '#667eea');
+                    gradient.addColorStop(1, '#764ba2');
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    // Text với shadow
+                    ctx.fillStyle = '#ffffff';
+                    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+                    ctx.shadowBlur = 10;
+                    ctx.shadowOffsetX = 3;
+                    ctx.shadowOffsetY = 3;
+                    ctx.font = 'bold 28px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('CHÀO MỪNG 2024', canvas.width / 2, canvas.height / 2 - 15);
+                    ctx.font = '18px Arial';
+                    ctx.fillText('🎉 Happy New Year 🎉', canvas.width / 2, canvas.height / 2 + 20);
+                } else if (index === 1) {
+                    // Gradient background
+                    const gradient = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 0, canvas.width / 2, canvas.height / 2, canvas.width / 2);
+                    gradient.addColorStop(0, '#f093fb');
+                    gradient.addColorStop(1, '#f5576c');
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+                    ctx.shadowBlur = 8;
+                    ctx.font = 'bold 24px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('SẢN PHẨM MỚI', canvas.width / 2, canvas.height / 2 - 15);
+                    ctx.font = 'bold 20px Arial';
+                    ctx.fillStyle = '#ffeb3b';
+                    ctx.fillText('GIẢM GIÁ 50%', canvas.width / 2, canvas.height / 2 + 20);
+                } else if (index === 2) {
+                    // Gradient background
+                    const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+                    gradient.addColorStop(0, '#4facfe');
+                    gradient.addColorStop(1, '#00f2fe');
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+                    ctx.shadowBlur = 10;
+                    ctx.font = 'bold 26px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('⚡ FLASH SALE ⚡', canvas.width / 2, canvas.height / 2);
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

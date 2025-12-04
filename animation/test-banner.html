@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Banner Animation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .banner {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+        }
+
+        .banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .info {
+            padding: 20px;
+        }
+
+        .info h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .info p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .status {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            margin: 20px;
+            border-radius: 4px;
+        }
+
+        .status.error {
+            background: #ffebee;
+            border-left-color: #f44336;
+        }
+
+        .status h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .status p {
+            margin: 0;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .banner {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="banner" style="position:relative;">
+            <!-- Banner image placeholder -->
+            <div
+                style="width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;">
+                Banner Background
+            </div>
+
+            <?php 
+            // Include animation nếu có animation được kích hoạt
+            $animationFile = __DIR__ . '/banner-animation.php';
+            if (file_exists($animationFile)) {
+                include $animationFile;
+                echo '<div class="status"><h3>✅ Animation Loaded</h3><p>Animation đã được tải thành công!</p></div>';
+            } else {
+                echo '<div class="status error"><h3>❌ Animation Not Found</h3><p>Không tìm thấy file banner-animation.php</p></div>';
+            }
+            ?>
+        </div>
+
+        <div class="info">
+            <h1>Test Banner Animation</h1>
+            <p>Trang này dùng để test animation hiển thị ở header banner.</p>
+            <p>Nếu bạn đã kích hoạt một animation trong admin panel, nó sẽ hiển thị ở vùng banner phía trên.</p>
+
+            <h2 style="margin-top: 20px;">Hướng dẫn:</h2>
+            <ol style="margin-left: 20px; line-height: 2;">
+                <li>Truy cập <a href="../admincp/" target="_blank">/admincp/</a></li>
+                <li>Vào mục Animation</li>
+                <li>Tạo hoặc chọn một animation</li>
+                <li>Click nút "Kích hoạt" (⚡)</li>
+                <li>Quay lại trang này và refresh để xem animation</li>
+            </ol>
+
+            <h2 style="margin-top: 20px;">Troubleshooting:</h2>
+            <ul style="margin-left: 20px; line-height: 2;">
+                <li>Nếu không thấy animation, kiểm tra xem đã kích hoạt chưa</li>
+                <li>Xóa cache trình duyệt (Ctrl+F5)</li>
+                <li>Kiểm tra Console (F12) xem có lỗi JavaScript không</li>
+                <li>Đảm bảo database đã được setup đúng</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Debug info
+        console.log('🎬 Banner Animation Test Page');
+        console.log('📍 Checking for animation container...');
+
+        setTimeout(() => {
+            const container = document.getElementById('banner-animation-container');
+            const canvas = document.getElementById('banner-animation-canvas');
+
+            if (container && canvas) {
+                console.log('✅ Animation container found!');
+                console.log('📊 Container size:', container.offsetWidth, 'x', container.offsetHeight);
+                console.log('📊 Canvas size:', canvas.offsetWidth, 'x', canvas.offsetHeight);
+
+                const elements = canvas.querySelectorAll('.element');
+                console.log('🎨 Number of elements:', elements.length);
+
+                if (elements.length > 0) {
+                    console.log('✅ Animation is rendering!');
+                } else {
+                    console.log('⚠️ No elements found. Animation might be empty or not started yet.');
+                }
+            } else {
+                console.log('❌ Animation container not found. No active animation or error loading.');
+            }
+        }, 1000);
+    </script>
+</body>
+
+</html>

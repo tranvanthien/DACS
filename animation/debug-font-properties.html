@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Font Properties</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #fff;
+        }
+
+        .debug-box {
+            background: #2d2d30;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 2px solid #007acc;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #007acc;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #005a9e;
+        }
+
+        pre {
+            background: #1e1e1e;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            border: 1px solid #555;
+        }
+
+        .success {
+            color: #4caf50;
+        }
+
+        .error {
+            color: #f44336;
+        }
+
+        .warning {
+            color: #ff9800;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔍 Debug Font Properties</h1>
+
+    <div class="debug-box">
+        <h2>Test 1: Kiểm tra API</h2>
+        <button onclick="testGetActiveAnimation()">Get Active Animation</button>
+        <button onclick="testListAnimations()">List All Animations</button>
+        <div id="apiResult"></div>
+    </div>
+
+    <div class="debug-box">
+        <h2>Test 2: Kiểm tra Font Properties</h2>
+        <button onclick="checkFontProperties()">Check Font Properties</button>
+        <div id="fontResult"></div>
+    </div>
+
+    <div class="debug-box">
+        <h2>Test 3: Test Element</h2>
+        <button onclick="createTestElement()">Create Test Element</button>
+        <div id="testElement" style="background: white; padding: 20px; margin: 10px 0; min-height: 100px;"></div>
+    </div>
+
+    <script>
+        async function testGetActiveAnimation() {
+            const result = document.getElementById('apiResult');
+            result.innerHTML = '<p>Loading...</p>';
+
+            try {
+                const response = await fetch('api.php?action=get_active');
+                const data = await response.json();
+
+                if (data.success) {
+                    result.innerHTML = `
+                        <p class="success">✅ Success!</p>
+                        <pre>${JSON.stringify(data.data, null, 2)}</pre>
+                    `;
+
+                    // Check font properties
+                    const elements = data.data.elements || [];
+                    const textElements = elements.filter(el => el.type === 'text');
+
+                    if (textElements.length > 0) {
+                        result.innerHTML += '<h3>Text Elements Font Properties:</h3>';
+                        textElements.forEach((el, i) => {
+                            const hasFontFamily = el.fontFamily !== undefined;
+                            const hasFontWeight = el.fontWeight !== undefined;
+                            const hasFontStyle = el.fontStyle !== undefined;
+                            const hasTextDecoration = el.textDecoration !== undefined;
+
+                            result.innerHTML += `
+                                <div style="margin: 10px 0; padding: 10px; background: #1e1e1e; border-radius: 4px;">
+                                    <strong>Element ${i + 1}: "${el.content}"</strong><br>
+                                    fontFamily: ${hasFontFamily ? '<span class="success">✅ ' + el.fontFamily + '</span>' : '<span class="error">❌ Missing</span>'}<br>
+                                    fontWeight: ${hasFontWeight ? '<span class="success">✅ ' + el.fontWeight + '</span>' : '<span class="error">❌ Missing</span>'}<br>
+                                    fontStyle: ${hasFontStyle ? '<span class="success">✅ ' + el.fontStyle + '</span>' : '<span class="error">❌ Missing</span>'}<br>
+                                    textDecoration: ${hasTextDecoration ? '<span class="success">✅ ' + el.textDecoration + '</span>' : '<span class="error">❌ Missing</span>'}
+                                </div>
+                            `;
+                        });
+                    }
+                } else {
+                    result.innerHTML = `<p class="error">❌ ${data.message}</p>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<p class="error">❌ Error: ${error.message}</p>`;
+            }
+        }
+
+        async function testListAnimations() {
+            const result = document.getElementById('apiResult');
+            result.innerHTML = '<p>Loading...</p>';
+
+            try {
+                const response = await fetch('api.php?action=list');
+                const data = await response.json();
+
+                if (data.success) {
+                    result.innerHTML = `
+                        <p class="success">✅ Found ${data.data.length} animations</p>
+                        <pre>${JSON.stringify(data.data, null, 2)}</pre>
+                    `;
+                } else {
+                    result.innerHTML = `<p class="error">❌ ${data.message}</p>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<p class="error">❌ Error: ${error.message}</p>`;
+            }
+        }
+
+        function checkFontProperties() {
+            const result = document.getElementById('fontResult');
+
+            const testElement = {
+                type: 'text',
+                content: 'Test',
+                fontSize: 32,
+                fontFamily: 'Georgia',
+                fontWeight: 'bold',
+                fontStyle: 'italic',
+                textDecoration: 'underline',
+                color: '#ff0000'
+            };
+
+            result.innerHTML = `
+                <h3>Test Element:</h3>
+                <pre>${JSON.stringify(testElement, null, 2)}</pre>
+                
+                <h3>Validation:</h3>
+                <p>fontFamily: ${testElement.fontFamily ? '<span class="success">✅ ' + testElement.fontFamily + '</span>' : '<span class="error">❌ Missing</span>'}</p>
+                <p>fontWeight: ${testElement.fontWeight ? '<span class="success">✅ ' + testElement.fontWeight + '</span>' : '<span class="error">❌ Missing</span>'}</p>
+                <p>fontStyle: ${testElement.fontStyle ? '<span class="success">✅ ' + testElement.fontStyle + '</span>' : '<span class="error">❌ Missing</span>'}</p>
+                <p>textDecoration: ${testElement.textDecoration ? '<span class="success">✅ ' + testElement.textDecoration + '</span>' : '<span class="error">❌ Missing</span>'}</p>
+            `;
+        }
+
+        function createTestElement() {
+            const container = document.getElementById('testElement');
+            container.innerHTML = '';
+
+            const tests = [
+                { fontFamily: 'Arial', fontWeight: 'normal', fontStyle: 'normal', textDecoration: 'none', text: 'Arial Normal' },
+                { fontFamily: 'Georgia', fontWeight: 'bold', fontStyle: 'normal', textDecoration: 'none', text: 'Georgia Bold' },
+                { fontFamily: 'Times New Roman', fontWeight: 'normal', fontStyle: 'italic', textDecoration: 'none', text: 'Times Italic' },
+                { fontFamily: 'Courier New', fontWeight: 'normal', fontStyle: 'normal', textDecoration: 'underline', text: 'Courier Underline' },
+                { fontFamily: 'Verdana', fontWeight: 'bold', fontStyle: 'italic', textDecoration: 'line-through', text: 'Verdana Bold Italic Strike' }
+            ];
+
+            tests.forEach(test => {
+                const div = document.createElement('div');
+                div.textContent = test.text;
+                div.style.fontSize = '24px';
+                div.style.fontFamily = test.fontFamily;
+                div.style.fontWeight = test.fontWeight;
+                div.style.fontStyle = test.fontStyle;
+                div.style.textDecoration = test.textDecoration;
+                div.style.color = '#000';
+                div.style.margin = '10px 0';
+                div.style.padding = '10px';
+                div.style.background = '#f0f0f0';
+                div.style.borderRadius = '4px';
+                container.appendChild(div);
+            });
+        }
+    </script>
+</body>
+
+</html>

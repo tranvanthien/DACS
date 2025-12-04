@@ -1,0 +1,14 @@
+RewriteEngine on
+Options +FollowSymlinks
+
+RewriteRule ^([0-9A-Za-z%_-]+)/tim-kiem/(.+?)/?$  index.php?Level1=$1&keywords=$2
+RewriteRule ^([0-9A-Za-z%_-]+)/tim-kiem/(.+?)/trang-([0-9]+)/?$  index.php?Level1=$1&keywords=$2&page=$3
+RewriteRule ^([0-9A-Za-z%_-]+)/?$ index.php?Level1=$1
+RewriteRule ^([0-9A-Za-z%_-]+)/([0-9A-Za-z_-]+)task-([0-9A-Za-z_-]+)/?$ index.php?Level1=$1&$2task=$3
+RewriteRule ^([0-9A-Za-z%_-]+)/([0-9A-Za-z_-]+)task-([0-9A-Za-z_-]+)/([0-9]+)/?$ index.php?Level1=$1&$2task=$3&itemId=$4
+RewriteRule ^([0-9A-Za-z%_-]+)/([0-9]+)/?$  index.php?Level1=$1&categoryID=$2
+RewriteRule ^([0-9A-Za-z%_-]+)/([0-9]+)/trang-([0-9]+)/?$  index.php?Level1=$1&categoryID=$2&page=3
+RewriteRule ^([0-9A-Za-z%_-]+)/trang-([0-9]+)/?$ index.php?Level1=$1&page=$2
+RewriteRule ^([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+)/?$  index.php?Level1=$1&Level2=$2
+
+

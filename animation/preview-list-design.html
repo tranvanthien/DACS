@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview - Animation List Design</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #1e1e1e;
+            color: #fff;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #2d2d30;
+            padding: 30px;
+            border-radius: 8px;
+        }
+
+        h1 {
+            color: #007acc;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            background: #3c3c3c;
+            border: 1px solid #555;
+            color: #fff;
+            border-radius: 4px;
+        }
+
+        .animation-list {
+            max-height: 500px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .animation-item {
+            background: #3c3c3c;
+            padding: 0;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .animation-item:hover {
+            background: #4c4c4c;
+            border-color: #007acc;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 122, 204, 0.3);
+        }
+
+        .animation-item.active-animation {
+            border-color: #00d4ff;
+            background: linear-gradient(135deg, #3c3c3c 0%, #2d4a5c 100%);
+        }
+
+        .animation-item.active-animation::before {
+            content: '✓ ĐANG HOẠT ĐỘNG';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #00d4ff;
+            color: #000;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        .animation-preview {
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(135deg, #2d2d30 0%, #1e1e1e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            border-bottom: 1px solid #555;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .animation-preview::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.05) 50%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .animation-info {
+            padding: 12px;
+            flex: 1;
+        }
+
+        .animation-info h4 {
+            margin-bottom: 8px;
+            color: #fff;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .animation-info h4::before {
+            content: '🎬';
+            font-size: 16px;
+        }
+
+        .animation-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .animation-badge {
+            background: #2d2d30;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+            color: #999;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .animation-badge.duration {
+            color: #00d4ff;
+        }
+
+        .animation-badge.elements {
+            color: #ffa500;
+        }
+
+        .animation-badge.views {
+            color: #90ee90;
+        }
+
+        .animation-info p {
+            font-size: 11px;
+            color: #888;
+            margin-top: 6px;
+        }
+
+        .animation-actions {
+            display: flex;
+            gap: 0;
+            border-top: 1px solid #555;
+        }
+
+        .animation-actions button {
+            flex: 1;
+            padding: 10px;
+            font-size: 11px;
+            border-radius: 0;
+            border: none;
+            border-right: 1px solid #555;
+            background: #2d2d30;
+            transition: all 0.2s;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .animation-actions button:last-child {
+            border-right: none;
+        }
+
+        .animation-actions button:hover {
+            background: #007acc;
+        }
+
+        .animation-actions button.btn-danger {
+            background: #d13438;
+        }
+
+        .animation-actions button.btn-danger:hover {
+            background: #a82a2d;
+        }
+
+        .animation-actions button.btn-success {
+            background: #28a745;
+        }
+
+        .animation-actions button.btn-success:hover {
+            background: #218838;
+        }
+
+        .animation-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .animation-list::-webkit-scrollbar-track {
+            background: #1e1e1e;
+            border-radius: 4px;
+        }
+
+        .animation-list::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 4px;
+        }
+
+        .animation-list::-webkit-scrollbar-thumb:hover {
+            background: #007acc;
+        }
+
+        @media (max-width: 768px) {
+            .animation-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📂 Danh Sách Animation</h1>
+        <input type="text" placeholder="🔍 Tìm kiếm animation..." oninput="filterAnimations()">
+
+        <div class="animation-list" id="animationList">
+            <!-- Active Animation -->
+            <div class="animation-item active-animation">
+                <div class="animation-preview">🎬</div>
+                <div class="animation-info">
+                    <h4>Banner Chào Mừng 2024</h4>
+                    <div class="animation-meta">
+                        <span class="animation-badge duration">⏱️ 3.5s</span>
+                        <span class="animation-badge views">👁️ 1,234</span>
+                    </div>
+                    <p>📅 04/12/2025, 14:30</p>
+                </div>
+                <div class="animation-actions">
+                    <button>✏️ Mở</button>
+                    <button style="background:#ffc107; color:#000">⏸️ Tắt</button>
+                    <button class="btn-danger">🗑️</button>
+                </div>
+            </div>
+
+            <!-- Regular Animations -->
+            <div class="animation-item">
+                <div class="animation-preview">🎨</div>
+                <div class="animation-info">
+                    <h4>Quảng Cáo Sản Phẩm</h4>
+                    <div class="animation-meta">
+                        <span class="animation-badge duration">⏱️ 5.0s</span>
+                        <span class="animation-badge views">👁️ 856</span>
+                    </div>
+                    <p>📅 03/12/2025, 10:15</p>
+                </div>
+                <div class="animation-actions">
+                    <button>✏️ Mở</button>
+                    <button class="btn-success">▶️ Bật</button>
+                    <button class="btn-danger">🗑️</button>
+                </div>
+            </div>
+
+            <div class="animation-item">
+                <div class="animation-preview">✨</div>
+                <div class="animation-info">
+                    <h4>Thông Báo Khuyến Mãi</h4>
+                    <div class="animation-meta">
+                        <span class="animation-badge duration">⏱️ 4.2s</span>
+                        <span class="animation-badge views">👁️ 542</span>
+                    </div>
+                    <p>📅 02/12/2025, 16:45</p>
+                </div>
+                <div class="animation-actions">
+                    <button>✏️ Mở</button>
+                    <button class="btn-success">▶️ Bật</button>
+                    <button class="btn-danger">🗑️</button>
+                </div>
+            </div>
+
+            <div class="animation-item">
+                <div class="animation-preview">🎭</div>
+                <div class="animation-info">
+                    <h4>Banner Sự Kiện Tết</h4>
+                    <div class="animation-meta">
+                        <span class="animation-badge duration">⏱️ 6.0s</span>
+                        <span class="animation-badge views">👁️ 2,103</span>
+                    </div>
+                    <p>📅 01/12/2025, 09:20</p>
+                </div>
+                <div class="animation-actions">
+                    <button>✏️ Mở</button>
+                    <button class="btn-success">▶️ Bật</button>
+                    <button class="btn-danger">🗑️</button>
+                </div>
+            </div>
+
+            <div class="animation-item">
+                <div class="animation-preview">🎪</div>
+                <div class="animation-info">
+                    <h4>Giới Thiệu Dịch Vụ</h4>
+                    <div class="animation-meta">
+                        <span class="animation-badge duration">⏱️ 3.0s</span>
+                        <span class="animation-badge views">👁️ 678</span>
+                    </div>
+                    <p>📅 30/11/2025, 14:00</p>
+                </div>
+                <div class="animation-actions">
+                    <button>✏️ Mở</button>
+                    <button class="btn-success">▶️ Bật</button>
+                    <button class="btn-danger">🗑️</button>
+                </div>
+            </div>
+
+            <div class="animation-item">
+                <div class="animation-preview">🎯</div>
+                <div class="animation-info">
+                    <h4>Flash Sale Cuối Tuần</h4>
+                    <div class="animation-meta">
+                        <span class="animation-badge duration">⏱️ 4.5s</span>
+                        <span class="animation-badge views">👁️ 1,567</span>
+                    </div>
+                    <p>📅 29/11/2025, 11:30</p>
+                </div>
+                <div class="animation-actions">
+                    <button>✏️ Mở</button>
+                    <button class="btn-success">▶️ Bật</button>
+                    <button class="btn-danger">🗑️</button>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="alert('Đóng modal')"
+            style="background: #555; width: 100%; padding: 10px; border: none; color: #fff; border-radius: 4px; cursor: pointer;">Đóng</button>
+    </div>
+
+    <script>
+        function filterAnimations() {
+            const searchTerm = event.target.value.toLowerCase();
+            const items = document.querySelectorAll('.animation-item');
+
+            items.forEach(item => {
+                const name = item.querySelector('h4').textContent.toLowerCase();
+                if (name.includes(searchTerm)) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

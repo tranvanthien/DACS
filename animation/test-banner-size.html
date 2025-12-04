@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Test Banner Size</title>
+    <style>
+        .banner {
+            position: relative;
+            width: 100%;
+        }
+
+        .banner img {
+            width: 100%;
+            display: block;
+        }
+
+        .info {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px;
+            font-family: monospace;
+            z-index: 9999;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="info" id="info">Loading...</div>
+
+    <div class="banner">
+        <img src="../ltt-banner-1.png" alt="Banner">
+    </div>
+
+    <script>
+        function updateInfo() {
+            const banner = document.querySelector('.banner');
+            const img = document.querySelector('.banner img');
+
+            const info = `
+Banner Size: ${banner.offsetWidth} x ${banner.offsetHeight}
+Image Size: ${img.offsetWidth} x ${img.offsetHeight}
+Image Natural: ${img.naturalWidth} x ${img.naturalHeight}
+Window: ${window.innerWidth} x ${window.innerHeight}
+
+Design: 1200 x 200
+Scale X: ${(banner.offsetWidth / 1200).toFixed(3)}
+Scale Y: ${(banner.offsetHeight / 200).toFixed(3)}
+            `;
+
+            document.getElementById('info').innerText = info;
+        }
+
+        window.addEventListener('load', updateInfo);
+        window.addEventListener('resize', updateInfo);
+
+        // Update every second
+        setInterval(updateInfo, 1000);
+    </script>
+</body>
+
+</html>

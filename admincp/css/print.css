@@ -1,0 +1,58 @@
+/* Print Stylesheet */
+@media print {
+
+    /* Ẩn các phần không cần thiết khi in */
+    .sidebar,
+    .topbar,
+    .card-header .dropdown,
+    .btn-group,
+    #addBtn,
+    .no-print {
+        display: none !important;
+    }
+
+    /* Tối ưu bảng khi in */
+    .table {
+        font-size: 10pt;
+    }
+
+    .table th,
+    .table td {
+        padding: 5px !important;
+    }
+
+    /* Đảm bảo màu nền hiển thị */
+    .table-light {
+        background-color: #f8f9fa !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .badge {
+        border: 1px solid #000;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* Ngăn ngắt trang giữa các hàng */
+    tr {
+        page-break-inside: avoid;
+    }
+
+    /* Tiêu đề in */
+    .card-header::before {
+        content: "DANH SÁCH TIN TỨC";
+        display: block;
+        font-size: 18pt;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    /* Loại bỏ shadow và border radius */
+    .card,
+    .shadow {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+    }
+}

@@ -1,0 +1,23 @@
+HƯỚNG DẪN CẤU HÌNH PHP.INI ĐỂ GỬI EMAIL
+==========================================
+
+File php.ini: C:\xampp\php\php.ini
+
+Bước 1: Mở file php.ini bằng Notepad (Run as Administrator)
+
+Bước 2: Tìm và sửa dòng sau:
+   Tìm: ;openssl.cafile=
+   Sửa thành: openssl.cafile="D:\xampp\htdocs\thcslytutrong\libs\email\cacert.pem"
+   (Bỏ dấu ; ở đầu và thêm đường dẫn)
+
+Bước 3: Lưu file php.ini
+
+Bước 4: Restart Apache trong XAMPP Control Panel
+
+Bước 5: Test lại bằng cách truy cập:
+   http://localhost/thcslytutrong/fix-smtp.php
+
+HOẶC CÓ THỂ DÙNG CÁCH NÀY (NHANH HƠN):
+==========================================
+Không cần sửa php.ini, chỉ cần thêm code vào ContactController
+(Tôi đã thêm rồi, nhưng có thể cần App Password mới)

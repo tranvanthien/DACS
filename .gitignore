@@ -1,0 +1,49 @@
+# Config files với thông tin nhạy cảm
+config.php
+config2.php
+
+# Upload folders
+uploads/*
+!uploads/.gitkeep
+animation/uploads/*
+!animation/uploads/.gitkeep
+animation/exports/*
+!animation/exports/.gitkeep
+animation/stickers/*
+!animation/stickers/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+
+# Node modules (nếu có)
+node_modules/
+
+# Composer (nếu có)
+vendor/
+
+# Database backups
+*.sql.gz
+*.sql.zip
+
+# Media files lớn (tùy chọn)
+*.mp4
+*.avi
+*.mov
+*.wmv

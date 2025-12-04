@@ -1,0 +1,53 @@
+RewriteEngine on
+RewriteBase /thcslytutrong/                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     
+Options +FollowSymlinks
+
+RewriteCond %{HTTP_HOST} ^www.(.*)$ [NC]
+RewriteRule ^(.*)$ http://%1/$1 [L,R=301]
+
+RewriteRule ^admincp/?$	 admincp/ [NC,L]
+RewriteRule ^admincp/(.*)$ admincp/$1 [NC,L]
+RewriteRule ^phpThumb/?$ phpThumb/ [nc]
+RewriteRule ^qlvbdh/$ qlvbdh/ [nc]
+
+RewriteRule ^sitemap.xml?$	 sitemap.php [nc]
+
+
+
+RewriteRule ^([0-9A-Za-z%_-]+)/banner/content/images/([0-9A-Za-z%_-]+).jpg?$ banner/content/images/$2.jpg
+RewriteRule ^([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+)/banner/content/images/([0-9A-Za-z%_-]+).jpg?$ banner/content/images/$3.jpg
+RewriteRule ^([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+)/banner/content/images/([0-9A-Za-z%_-]+).jpg?$ banner/content/images/$4.jpg
+
+
+RewriteRule ^([0-9A-Za-z%_-]+)/banner/xml/banner.xml?$ banner/xml/banner.xml
+RewriteRule ^([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+)/banner/xml/banner.xml?$ banner/xml/banner.xml
+RewriteRule ^([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+)/banner/xml/banner.xml?$ banner/xml/banner.xml
+
+RewriteRule ^tim-kiem/([^/]+)/?$ index.php?Level1=tim-kiem&keywords=$1
+RewriteRule ^tim-kiem/([^/]+)/trang-([0-9]+)/?$ index.php?Level1=tim-kiem&keywords=$1&page=$2
+
+RewriteRule ^poll/vote/([0-9]+)/([0-9]+)/?$ index.php?Level1=poll&task=vote&voteID=$1&choice=$2
+RewriteRule ^poll/view-result/([0-9]+)/?$ index.php?Level1=poll&task=view-result&voteID=$1
+
+RewriteRule ^([0-9A-Za-z%_-]+)/([0-9A-Za-z_]+)task-([0-9A-Za-z_]+)/?$ index.php?Level1=$1&$2task=$3
+
+RewriteRule ^album/([0-9A-Za-z_]+).html?$ index.php?Level1=$1&item=$2&pageType=item
+RewriteRule ^album/trang-([0-9]+)/([0-9A-Za-z_]+).html?$ index.php?Level1=album&item=$3&page=$2
+
+RewriteRule ^search/(.+?)/?$ index.php?Level1=search&keywords=$1
+RewriteRule ^search/(.+?)/page-([0-9]+)/?$ index.php?Level1=search&keywords=$1&page=$2
+
+RewriteRule ^([0-9A-Za-z%_-]+)/trang-([0-9]+)/?$ index.php?Level1=$1&pageType=list&page=$2
+RewriteRule ^([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+)/trang-([0-9]+)/?$ index.php?Level1=$1&Level2=$2&pageType=list&page=$3
+
+
+RewriteRule ^([0-9A-Za-z%_-]+)/?$ index.php?Level1=$1&pageType=list
+RewriteRule ^([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+)/?$ index.php?Level1=$1&Level2=$2&pageType=list
+RewriteRule ^([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+)/?$ index.php?Level1=$1&Level2=$2&Level3=$3&pageType=list
+
+RewriteRule ^([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+)/trang-([0-9]+)/?$ index.php?Level1=$1&Level2=$2&Level3=$3&pageType=list&page=$4
+
+
+RewriteRule ^([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+).html?$ index.php?Level1=$1&item=$2&pageType=item
+RewriteRule ^([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+).html?$ index.php?Level1=$1&Level2=$2&item=$3&pageType=item
+RewriteRule ^([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+)/([0-9A-Za-z%_-]+).html?$ index.php?Level1=$1&Level2=$2&Level3=$3&item=$4&pageType=item

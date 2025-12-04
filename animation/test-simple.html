@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Simple Animation</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+
+        .banner {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            background: #f0f0f0;
+            border: 2px solid #333;
+            overflow: hidden;
+        }
+
+        .banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #banner-animation-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        #banner-animation-canvas {
+            background: transparent;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        #banner-animation-container .element {
+            position: absolute;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .info {
+            margin: 20px 0;
+            padding: 15px;
+            background: #e8f4f8;
+            border-left: 4px solid #2196F3;
+        }
+
+        .controls {
+            margin: 20px 0;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🎬 Test Simple Animation</h1>
+
+    <div class="info">
+        <strong>Hướng dẫn:</strong>
+        <ol>
+            <li>Mở Console (F12) để xem log</li>
+            <li>Animation sẽ tự động chạy</li>
+            <li>Nếu không thấy chữ, kiểm tra Console log</li>
+        </ol>
+    </div>
+
+    <div class="controls">
+        <button onclick="testAddElement()">➕ Add Test Element</button>
+        <button onclick="testAnimation()">🔄 Restart Animation</button>
+        <button onclick="showDebugInfo()">🔍 Show Debug Info</button>
+    </div>
+
+    <div class="banner">
+        <img src="../ltt-banner-1.png" alt="Banner">
+
+        <!-- Animation Container -->
+        <div id="banner-animation-container">
+            <div id="banner-animation-canvas"></div>
+        </div>
+    </div>
+
+    <div id="debug-output"
+        style="margin-top: 20px; padding: 15px; background: #f5f5f5; font-family: monospace; white-space: pre-wrap;">
+    </div>
+
+    <script>
+        console.log('🎬 Test Simple Animation Starting...');
+
+        // Simple test animation data
+        const animationData = {
+            elements: [
+                {
+                    type: 'text',
+                    content: 'CHÀO MỪNG',
+                    x: 100,
+                    y: 100,
+                    width: 600,
+                    height: 100,
+                    fontSize: 60,
+                    color: '#ff0000',
+                    fontFamily: 'Arial',
+                    fontWeight: 'bold',
+                    animation: {
+                        type: 'fadeIn',
+                        duration: 2000,
+                        startTime: 0,
+                        startX: 100,
+                        startY: 100,
+                        endX: 100,
+                        endY: 100,
+                        startOpacity: 0,
+                        endOpacity: 1,
+                        startScale: 0.5,
+                        endScale: 1,
+                        startRotation: 0,
+                        endRotation: 0
+                    }
+                },
+                {
+                    type: 'text',
+                    content: 'TRƯỜNG THCS LÝ TỰ TRỌNG',
+                    x: 100,
+                    y: 250,
+                    width: 600,
+                    height: 80,
+                    fontSize: 40,
+                    color: '#0000ff',
+                    fontFamily: 'Arial',
+                    fontWeight: 'normal',
+                    animation: {
+                        type: 'slideInLeft',
+                        duration: 1500,
+                        startTime: 500,
+                        startX: -200,
+                        startY: 250,
+                        endX: 100,
+                        endY: 250,
+                        startOpacity: 1,
+                        endOpacity: 1,
+                        startScale: 1,
+                        endScale: 1,
+                        startRotation: 0,
+                        endRotation: 0
+                    }
+                }
+            ],
+            duration: 5,
+            background: null
+        };
+
+        console.log('📊 Animation Data:', animationData);
+
+        let animationTime = 0;
+        let isPlaying = true;
+        let startTime = Date.now();
+        let animationFrame = null;
+
+        function lerp(start, end, progress) {
+            return start + (end - start) * progress;
+        }
+
+        function getScaleFactor() {
+            const banner = document.querySelector('.banner');
+            if (!banner) return { scaleX: 1, scaleY: 1 };
+
+            const bannerWidth = banner.offsetWidth;
+            const bannerHeight = banner.offsetHeight;
+
+            const designWidth = 800;
+            const designHeight = 450;
+
+            return {
+                scaleX: bannerWidth / designWidth,
+                scaleY: bannerHeight / designHeight
+            };
+        }
+
+        function render() {
+            const canvas = document.getElementById('banner-animation-canvas');
+            if (!canvas) {
+                console.error('❌ Canvas not found');
+                return;
+            }
+
+            canvas.innerHTML = '';
+
+            const scale = getScaleFactor();
+
+            animationData.elements.forEach((el, index) => {
+                const div = document.createElement('div');
+                div.className = 'element';
+
+                const anim = el.animation;
+                const elementDuration = anim.duration || 1000;
+                const elementStartTime = anim.startTime || 0;
+
+                let progress = 0;
+
+                if (animationTime < elementStartTime) {
+                    progress = 0;
+                } else {
+                    const timeSinceStart = animationTime - elementStartTime;
+                    const loopedTime = timeSinceStart % elementDuration;
+                    progress = loopedTime / elementDuration;
+                }
+
+                progress = Math.min(1, Math.max(0, progress));
+
+                const currentX = lerp(anim.startX, anim.endX, progress);
+                const currentY = lerp(anim.startY, anim.endY, progress);
+                const currentOpacity = lerp(anim.startOpacity, anim.endOpacity, progress);
+                const currentScale = lerp(anim.startScale, anim.endScale, progress);
+                const currentRotation = lerp(anim.startRotation, anim.endRotation, progress);
+
+                div.style.left = (currentX * scale.scaleX) + 'px';
+                div.style.top = (currentY * scale.scaleY) + 'px';
+                div.style.width = (el.width * scale.scaleX) + 'px';
+                div.style.height = (el.height * scale.scaleY) + 'px';
+                div.style.opacity = currentOpacity;
+                div.style.transform = `scale(${currentScale}) rotate(${currentRotation}deg)`;
+
+                if (el.type === 'text') {
+                    div.textContent = el.content;
+                    div.style.fontSize = (el.fontSize * Math.min(scale.scaleX, scale.scaleY)) + 'px';
+                    div.style.color = el.color;
+                    div.style.fontFamily = el.fontFamily || 'Arial';
+                    div.style.fontWeight = el.fontWeight || 'normal';
+                    div.style.whiteSpace = 'pre-wrap';
+
+                    console.log(`🎨 Rendered element ${index}: "${el.content}" at (${currentX}, ${currentY}) opacity=${currentOpacity.toFixed(2)}`);
+                }
+
+                canvas.appendChild(div);
+            });
+        }
+
+        function animate() {
+            if (!isPlaying) return;
+
+            const elapsed = Date.now() - startTime;
+            animationTime = elapsed;
+
+            const totalDuration = animationData.duration * 1000;
+            if (animationTime >= totalDuration) {
+                console.log('🔄 Animation loop - Restarting');
+                startTime = Date.now();
+                animationTime = 0;
+            }
+
+            render();
+            animationFrame = requestAnimationFrame(animate);
+        }
+
+        function testAddElement() {
+            const canvas = document.getElementById('banner-animation-canvas');
+            const test = document.createElement('div');
+            test.style.cssText = 'position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); color:red; font-size:60px; font-weight:bold; z-index:9999; text-shadow: 2px 2px 4px white;';
+            test.textContent = 'TEST ELEMENT';
+            canvas.appendChild(test);
+            console.log('✅ Test element added');
+            alert('Test element added! Check the banner.');
+        }
+
+        function testAnimation() {
+            console.log('🔄 Restarting animation...');
+            startTime = Date.now();
+            animationTime = 0;
+            if (!isPlaying) {
+                isPlaying = true;
+                animate();
+            }
+        }
+
+        function showDebugInfo() {
+            const container = document.getElementById('banner-animation-container');
+            const canvas = document.getElementById('banner-animation-canvas');
+            const elements = document.querySelectorAll('#banner-animation-canvas .element');
+
+            const info = `
+🔍 DEBUG INFO:
+
+Container: ${container ? '✅ Found' : '❌ Not found'}
+Canvas: ${canvas ? '✅ Found' : '❌ Not found'}
+Elements rendered: ${elements.length}
+
+Container styles:
+- Position: ${container ? getComputedStyle(container).position : 'N/A'}
+- Z-index: ${container ? getComputedStyle(container).zIndex : 'N/A'}
+- Width: ${container ? container.offsetWidth : 'N/A'}px
+- Height: ${container ? container.offsetHeight : 'N/A'}px
+
+Canvas styles:
+- Width: ${canvas ? canvas.offsetWidth : 'N/A'}px
+- Height: ${canvas ? canvas.offsetHeight : 'N/A'}px
+
+Animation state:
+- Is playing: ${isPlaying}
+- Animation time: ${animationTime}ms
+- Elements in data: ${animationData.elements.length}
+
+Scale factor: ${JSON.stringify(getScaleFactor())}
+
+Elements:
+${Array.from(elements).map((el, i) => `
+  Element ${i}:
+  - Content: "${el.textContent}"
+  - Left: ${el.style.left}
+  - Top: ${el.style.top}
+  - Opacity: ${el.style.opacity}
+  - Transform: ${el.style.transform}
+`).join('\n')}
+            `;
+
+            document.getElementById('debug-output').textContent = info;
+            console.log(info);
+        }
+
+        // Start animation
+        console.log('✅ Starting animation...');
+        startTime = Date.now();
+        animate();
+
+        // Show initial debug info after 1 second
+        setTimeout(showDebugInfo, 1000);
+    </script>
+</body>
+
+</html>

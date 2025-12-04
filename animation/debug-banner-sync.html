@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Debug Banner Sync</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: monospace;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            border: 2px solid #333;
+            padding: 10px;
+        }
+
+        .section h2 {
+            margin: 0 0 10px 0;
+            background: #333;
+            color: white;
+            padding: 5px;
+        }
+
+        /* Giống animation-app.php */
+        .design-canvas {
+            width: 1200px;
+            height: 200px;
+            background: #fff;
+            border: 2px solid red;
+            position: relative;
+        }
+
+        /* Giống banner thực tế */
+        .banner {
+            position: relative;
+            width: 100%;
+        }
+
+        .banner img {
+            width: 100%;
+            display: block;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.2);
+            border: 2px solid blue;
+        }
+
+        .info {
+            background: #f0f0f0;
+            padding: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔍 Debug Banner Animation Sync</h1>
+
+        <div class="section">
+            <h2>1. Design Canvas (animation-app.php) - 1200x200px</h2>
+            <div class="design-canvas">
+                <div
+                    style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 24px; font-weight: bold;">
+                    DESIGN AREA: 1200 x 200
+                </div>
+            </div>
+            <div class="info" id="designInfo"></div>
+        </div>
+
+        <div class="section">
+            <h2>2. Banner Thực Tế (Responsive)</h2>
+            <div class="banner">
+                <img src="http://localhost/thcslytutrong1/ltt-banner-1.png" alt="Banner"
+                    onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221200%22 height=%22300%22%3E%3Crect fill=%22%23ddd%22 width=%221200%22 height=%22300%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2224%22%3EBanner Image (1200x300)%3C/text%3E%3C/svg%3E'">
+                <div class="overlay">
+                    <div
+                        style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 24px; font-weight: bold; color: white; text-shadow: 2px 2px 4px black;">
+                        BANNER AREA
+                    </div>
+                </div>
+            </div>
+            <div class="info" id="bannerInfo"></div>
+        </div>
+
+        <div class="section">
+            <h2>3. Scale Factor Analysis</h2>
+            <div class="info" id="scaleInfo"></div>
+        </div>
+
+        <div class="section">
+            <h2>4. Giải pháp</h2>
+            <div class="info">
+                <strong>Vấn đề:</strong> Banner thực tế có tỷ lệ khác 1200:200<br>
+                <strong>Giải pháp 1:</strong> Scale riêng X và Y (animation bị méo)<br>
+                <strong>Giải pháp 2:</strong> Giữ tỷ lệ, có khoảng trống (animation đúng tỷ lệ)<br>
+                <strong>Giải pháp 3:</strong> Thay đổi design canvas thành tỷ lệ banner thực tế<br>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateInfo() {
+            const designCanvas = document.querySelector('.design-canvas');
+            const banner = document.querySelector('.banner');
+            const bannerImg = document.querySelector('.banner img');
+
+            // Design info
+            document.getElementById('designInfo').innerHTML = `
+                <strong>Design Canvas:</strong><br>
+                Width: ${designCanvas.offsetWidth}px<br>
+                Height: ${designCanvas.offsetHeight}px<br>
+                Aspect Ratio: ${(designCanvas.offsetWidth / designCanvas.offsetHeight).toFixed(2)}:1
+            `;
+
+            // Banner info
+            document.getElementById('bannerInfo').innerHTML = `
+                <strong>Banner Container:</strong><br>
+                Width: ${banner.offsetWidth}px<br>
+                Height: ${banner.offsetHeight}px<br>
+                Aspect Ratio: ${(banner.offsetWidth / banner.offsetHeight).toFixed(2)}:1<br>
+                <br>
+                <strong>Banner Image:</strong><br>
+                Display: ${bannerImg.offsetWidth}px x ${bannerImg.offsetHeight}px<br>
+                Natural: ${bannerImg.naturalWidth}px x ${bannerImg.naturalHeight}px<br>
+                Natural Aspect: ${(bannerImg.naturalWidth / bannerImg.naturalHeight).toFixed(2)}:1
+            `;
+
+            // Scale info
+            const scaleX = banner.offsetWidth / 1200;
+            const scaleY = banner.offsetHeight / 200;
+            const scaleUniform = Math.min(scaleX, scaleY);
+
+            document.getElementById('scaleInfo').innerHTML = `
+                <strong>Scale Factors:</strong><br>
+                Scale X: ${scaleX.toFixed(3)} (${banner.offsetWidth} / 1200)<br>
+                Scale Y: ${scaleY.toFixed(3)} (${banner.offsetHeight} / 200)<br>
+                Scale Uniform (Math.min): ${scaleUniform.toFixed(3)}<br>
+                <br>
+                <strong>Nếu dùng Scale riêng:</strong><br>
+                - Animation sẽ fill đầy banner<br>
+                - Nhưng bị méo nếu scaleX ≠ scaleY<br>
+                - Chênh lệch: ${Math.abs(scaleX - scaleY).toFixed(3)}<br>
+                <br>
+                <strong>Nếu dùng Scale uniform:</strong><br>
+                - Animation giữ đúng tỷ lệ<br>
+                - Nhưng có khoảng trống ${scaleX > scaleY ? 'trên/dưới' : 'trái/phải'}<br>
+                - Khoảng trống: ${Math.abs((scaleX - scaleY) * (scaleX > scaleY ? 200 : 1200)).toFixed(0)}px
+            `;
+        }
+
+        window.addEventListener('load', updateInfo);
+        window.addEventListener('resize', updateInfo);
+        setInterval(updateInfo, 1000);
+    </script>
+</body>
+
+</html>
